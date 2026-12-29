@@ -1,6 +1,6 @@
-# Observed road-law compliance in South Korea, 2018-2023
+# Motorcycle riding and stop-line compliance in South Korea, 2018-2023
 
-Analysis code for a study of seatbelt wearing, motorcycle helmet use and riding violations, crosswalk stop-line compliance and district traffic deaths.
+Analysis code for a study of helmet use and riding violations of commercial and private motorcycle riders, vehicle stop-line compliance at crosswalks and district traffic deaths.
 
 Data: National Traffic Culture Survey microdata, Statistics Korea Microdata Integrated Service (https://mdis.kostat.go.kr). The data are not redistributed here.
 

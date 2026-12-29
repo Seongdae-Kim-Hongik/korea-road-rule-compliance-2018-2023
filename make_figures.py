@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures 1-4 from the result tables written by run_analysis.py."""
+"""Figures 1-3 from the result tables written by run_analysis.py."""
 import os
 import numpy as np
 import pandas as pd
@@ -33,65 +33,14 @@ TEAL = "#1F7A7A"
 AMBER = "#C67D1A"
 SLATE = "#5B6770"
 
-sb_t = pd.read_csv(os.path.join(RES, "seatbelt_annual_trajectories.csv"))
-sb_es = pd.read_csv(os.path.join(RES, "seatbelt_ddd_event_study.csv"))
 hel_t = pd.read_csv(os.path.join(RES, "helmet_annual_trajectories.csv"))
 il_t = pd.read_csv(os.path.join(RES, "illegal_riding_annual_trajectories.csv"))
-cg = pd.read_csv(os.path.join(RES, "table3_urban_rural_gradient.csv"))
-ml = pd.read_csv(os.path.join(RES, "table4_multilevel_229dist_icc_mor.csv"))
-fat = pd.read_csv(os.path.join(RES, "table5_district_fatalities_by_tier.csv"))
+cg = pd.read_csv(os.path.join(RES, "table2_municipal_tiers.csv"))
+ml = pd.read_csv(os.path.join(RES, "table3_between_district.csv"))
+fat = pd.read_csv(os.path.join(RES, "table4_district_deaths.csv"))
 
 # =====================================================================
-# FIGURE 1: Mandate-Without-Enforcement Decay (2018 All-Seat Seatbelt Law)
-#           Panel A: 4 Seat x Road Series (502,885 obs)
-#           Panel B: Year-by-Year Urban-Only DID vs Triple-Difference (DDD)
-# =====================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 5.8))
-plt.subplots_adjust(left=0.075, right=0.965, top=0.86, bottom=0.19, wspace=0.26)
-
-# Panel A: Observed Seatbelt Compliance (%)
-ax1.axvline(2018.5, color=CRIMSON, ls='--', lw=1.1, alpha=0.8)
-ax1.text(2018.58, 22.0, "Sept 2018\nAll-Seat Law", fontsize=8.0, color=CRIMSON, fontweight='bold', va='bottom')
-for (u, r, lbl, clr, mk, ls) in [
-    (0, 0, 'Expressway Front Driver', NAVY, 's', '--'),
-    (1, 0, 'Urban Front Driver', TEAL, 'o', '-'),
-    (0, 1, 'Expressway Rear (comparison)', AMBER, '^', '--'),
-    (1, 1, 'Urban Rear (newly mandated)', CRIMSON, 'D', '-'),
-]:
-    g = sb_t[(sb_t['urban']==u) & (sb_t['rear']==r)].sort_values('year')
-    ax1.plot(g['year'], g['mean'], color=clr, marker=mk, ls=ls, lw=2.2, ms=5.8, label=lbl)
-
-
-
-ax1.set_xticks(range(2018, 2024))
-ax1.set_ylim(18, 105)
-ax1.set_ylabel("Observed Seatbelt Wearing Rate (%)")
-ax1.set_title("A. Seatbelt wearing by road type and seat", loc='left', pad=10)
-ax1.legend(loc='upper center', bbox_to_anchor=(0.5, -0.14), ncol=2, frameon=False, fontsize=8.0)
-
-# Panel B: Dynamic Event Study — Urban Within-Vehicle DID vs Triple-Difference (DDD)
-ax2.axhline(0, color="#333333", lw=1.0)
-ax2.axvline(2018.5, color=CRIMSON, ls='--', lw=1.0, alpha=0.8)
-ax2.axvspan(2020.5, 2023.35, color="#FDEEE9", alpha=0.75, zorder=0)
-yrs = sb_es['year'].values
-ax2.errorbar(yrs - 0.08, sb_es['urb_rear_did'], yerr=1.96*sb_es['urb_se'], fmt='o-', color=NAVY, capsize=3.2, lw=2.0, ms=5.5, label='Urban Within-Vehicle DID (Rear - Front)')
-ax2.errorbar(yrs + 0.08, sb_es['ddd'], yerr=1.96*sb_es['se'], fmt='D--', color=CRIMSON, capsize=3.2, lw=2.0, ms=5.5, label='Triple-Difference (Urban vs. Expr x Rear)')
-
-ax2.set_xticks(range(2018, 2024))
-ax2.set_xlim(2017.6, 2023.4)
-ax2.set_ylim(-48, 46)
-ax2.set_ylabel("Difference relative to 2018 (pp, cluster-robust 95% CI)")
-ax2.set_title("B. Year-specific differences relative to 2018", loc='left', pad=10)
-ax2.legend(loc='upper center', bbox_to_anchor=(0.5, -0.14), ncol=1, frameon=False, fontsize=8.0)
-
-
-fig.savefig(os.path.join(FIG, "Figure_1.png"))
-plt.close(fig)
-
-# =====================================================================
-# FIGURE 2: The Platform Delivery Safety Paradox (875,489 Motorcyclists)
-#           Panel A: Self-Protection (Helmet Wearing, 2018-2023, N=509,850)
-#           Panel B: Externalized Risk (Illegal Riding, 2020-2023, N=365,639)
+# FIGURE 1: Helmet wearing and riding violations by use type
 # =====================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 5.4))
 plt.subplots_adjust(left=0.075, right=0.965, top=0.85, bottom=0.14, wspace=0.26)
@@ -134,12 +83,11 @@ ax2.set_title("B. Any recorded riding violation, 2020–2023", loc='left', pad=1
 ax2.legend(loc='upper right', bbox_to_anchor=(0.99, 0.99), frameon=True, facecolor='white', framealpha=0.94, edgecolor='#CCCCCC')
 
 
-fig.savefig(os.path.join(FIG, "Figure_2.png"))
+fig.savefig(os.path.join(FIG, "Figure_1.png"))
 plt.close(fig)
 
 # =====================================================================
-# FIGURE 3: Urban–Rural Enforcement Gradient Across 4 Municipal Tiers
-#           & Multilevel 229-District Stratification (MOR)
+# FIGURE 2: Municipal tiers and between-district variation
 # =====================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 5.8))
 plt.subplots_adjust(left=0.075, right=0.965, top=0.85, bottom=0.20, wspace=0.27)
@@ -167,9 +115,9 @@ ax1.set_title("A. Observed rates by municipal tier", loc='left', pad=10)
 ax1.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8.0)
 
 # Panel B: Multilevel 229-District Median Odds Ratios (MOR: Pre-2020 vs Post-2020)
-oc_list = ['Motorcycle Helmet', 'Urban Rear Seatbelt', 'Urban Driver Seatbelt', 'Crosswalk Stop-Line']
-oc_short = ['Motorcycle\nHelmet', 'Urban Rear\nSeatbelt', 'Urban Driver\nSeatbelt', 'Crosswalk\nStop-Line']
-x2 = np.arange(4); w2 = 0.34
+oc_list = ['Motorcycle Helmet', 'Crosswalk Stop-Line']
+oc_short = ['Motorcycle\nHelmet', 'Crosswalk\nStop-Line']
+x2 = np.arange(2); w2 = 0.34
 pre_v = [ml[(ml['period']=='Pre-2020 (2018–2019)') & (ml['outcome']==o)]['mor'].values[0] for o in oc_list]
 pst_v = [ml[(ml['period']=='Post-2020 (2020–2023)') & (ml['outcome']==o)]['mor'].values[0] for o in oc_list]
 
@@ -188,11 +136,11 @@ ax2.set_title("B. Between-district variation", loc='left', pad=10)
 ax2.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=8.1)
 
 
-fig.savefig(os.path.join(FIG, "Figure_3.png"))
+fig.savefig(os.path.join(FIG, "Figure_2.png"))
 plt.close(fig)
 
 # =====================================================================
-# FIGURE 4: 229-District Traffic & Pedestrian Fatality Trajectories (2018–2023)
+# FIGURE 3: District death rates by municipal tier
 # =====================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 5.6))
 plt.subplots_adjust(left=0.075, right=0.965, top=0.86, bottom=0.19, wspace=0.25)
@@ -226,6 +174,6 @@ fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.52, 0.02), nco
 
 
 
-fig.savefig(os.path.join(FIG, "Figure_4.png"))
+fig.savefig(os.path.join(FIG, "Figure_3.png"))
 plt.close(fig)
 
